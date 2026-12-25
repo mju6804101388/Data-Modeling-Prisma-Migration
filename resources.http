@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:3000/v1
+
+### 7.2 อุปกรณ์: แสดงรายการ
+GET {{baseUrl}}/equipments?page=1&limit=10
+
+### 7.2 อุปกรณ์: เพิ่มรายการ (ใช้ assetCode ใหม่)
+# @name createEquipment
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{ "name": "แท็บเล็ตทดสอบ", "assetCode": "EQ-TEST-99", "category": "คอมพิวเตอร์", "pricePerDay": 120, "stock": 1 }
+
+### 7.2 assetCode ซ้ำ ต้องตอบ 409 พร้อม field assetCode
+POST {{baseUrl}}/equipments
+Content-Type: application/json
+
+{ "name": "รหัสซ้ำ", "assetCode": "EQ-0001", "category": "ทดสอบ", "pricePerDay": 1, "stock": 1 }
+
+### 7.2 ยืมอุปกรณ์หมด: ใช้รายการที่ stock เป็น 0 ต้องตอบ 400
+POST {{baseUrl}}/equipments/10/borrow
+
+### 7.2 ยืมอุปกรณ์ที่มี stock
+POST {{baseUrl}}/equipments/2/borrow
+
+### 7.3 เมนู: แสดงรายการ
+GET {{baseUrl}}/menus?page=1&limit=10
+
+### 7.3 เพิ่มเมนู (ใช้ SKU ใหม่)
+# @name createMenu
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{ "name": "ข้าวทดสอบ", "sku": "MENU-TEST-99", "category": "อาหารจานเดียว", "price": 75, "spicyLevel": 2 }
+
+### 7.3 sku ซ้ำ ต้องตอบ 409 พร้อม field sku
+POST {{baseUrl}}/menus
+Content-Type: application/json
+
+{ "name": "เมนูรหัสซ้ำ", "sku": "MENU-0001", "category": "ทดสอบ", "price": 10, "spicyLevel": 0 }
+
+### 7.3 แก้ไข ID ที่ไม่มี ต้องตอบ 404
+PATCH {{baseUrl}}/menus/2147483647
+Content-Type: application/json
+
+{ "price": 99 }
+
+### 7.4 การจอง: แสดงรายการ
+GET {{baseUrl}}/bookings?page=1&limit=10
+
+### 7.4 เพิ่มการจอง (startHour + hours ต้องไม่เกิน 20)
+# @name createBooking
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{ "room": "A104", "bookingCode": "BK-TEST-99", "bookedBy": "ผู้ทดสอบ", "startHour": 17, "hours": 2 }
+
+### 7.4 bookingCode ซ้ำ ต้องตอบ 409 พร้อม field bookingCode
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{ "room": "A104", "bookingCode": "BK-0001", "bookedBy": "ผู้ทดสอบ", "startHour": 10, "hours": 1 }
+
+### 7.4 เวลาเกิน 20:00 ต้องตอบ 400
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{ "room": "A104", "bookingCode": "BK-TEST-100", "bookedBy": "ผู้ทดสอบ", "startHour": 19, "hours": 2 }

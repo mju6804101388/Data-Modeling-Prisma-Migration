@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:3000/v1/books
+
+### แสดงรายการ
+GET {{baseUrl}}?page=1&limit=5
+
+### กรองหมวดหมู่ และตรวจ meta.total ว่านับเฉพาะหมวดนั้น
+GET {{baseUrl}}?page=1&limit=10&category=programming
+
+### ค้นหาจากชื่อเรื่องหรือชื่อผู้แต่ง
+GET {{baseUrl}}/search?q=สถาปัตยกรรม
+
+### เพิ่มหนังสือใหม่
+# @name createBook
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "สถาปัตยกรรมระบบฝั่งเซิร์ฟเวอร์",
+  "author": "อรรถวิท ชังคมานนท์",
+  "category": "programming",
+  "price": 450,
+  "year": 2569,
+  "isbn": "9780000000099",
+  "stock": 2
+}
+
+### อ่านกลับ
+GET {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### แก้ไขบางเขตข้อมูล
+PATCH {{baseUrl}}/{{createBook.response.body.$.id}}
+Content-Type: application/json
+
+{ "price": 460, "stock": 3 }
+
+### ISBN ซ้ำ ต้องตอบ 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "ทดสอบ ISBN ซ้ำ",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 100,
+  "year": 2569,
+  "isbn": "9780000000099"
+}
+
+### ลบรายการที่สร้าง
+DELETE {{baseUrl}}/{{createBook.response.body.$.id}}
+
+### ไม่พบรายการ ต้องตอบ 404
+GET {{baseUrl}}/2147483647
+
+### รูปแบบไม่ถูกต้อง ต้องตอบ 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{ "title": "", "author": "ผู้ทดสอบ", "category": "programming", "price": -1, "year": "ไม่ใช่ตัวเลข" }
